@@ -1,0 +1,25 @@
+-- 2026-10-05：先在目标环境执行，再部署后端；不修改已有流程定义或实例。
+CREATE TABLE IF NOT EXISTS `bpm_style_assignment_batch` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `process_instance_id` varchar(64) NOT NULL,
+  `source_task_id` varchar(64) NOT NULL,
+  `rework_source_task_id` varchar(64) NOT NULL DEFAULT '' COMMENT '本轮返工来源审核待办，首次分发为空',
+  `target_node_key` varchar(128) NOT NULL,
+  `target_form_version_id` bigint NOT NULL,
+  `result_field` varchar(255) NOT NULL,
+  `material_field` varchar(255) NOT NULL,
+  `status` varchar(16) NOT NULL COMMENT 'ACTIVE/COMPLETED/INVALID',
+  `styles_json` json NOT NULL COMMENT '分发时冻结的款式素材',
+  `assignees_json` json NOT NULL COMMENT '来源款式ID -> 用户ID',
+  `task_ids_json` json NOT NULL COMMENT '用户ID -> 实际Flowable待办ID',
+  `results_json` json NOT NULL COMMENT '待办ID -> 生图组件成果，不覆盖他人',
+  `creator` varchar(64) DEFAULT '',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updater` varchar(64) DEFAULT '',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted` bit(1) NOT NULL DEFAULT b'0',
+  `tenant_id` bigint NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_source_target` (`tenant_id`, `source_task_id`, `target_node_key`, `rework_source_task_id`, `deleted`),
+  KEY `idx_instance_node` (`tenant_id`, `process_instance_id`, `target_node_key`, `id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='款式分发批次及隔离成果';

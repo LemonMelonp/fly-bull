@@ -1,0 +1,38 @@
+package cn.iocoder.yudao.module.clothing.controller.admin.task;
+
+import cn.iocoder.yudao.framework.common.pojo.CommonResult;
+import cn.iocoder.yudao.module.clothing.controller.admin.task.vo.ClothingTaskApproveReqVO;
+import cn.iocoder.yudao.module.clothing.service.task.ClothingTaskService;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
+import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+
+@RestController
+@RequestMapping("/clothing/retouch")
+public class ClothingRetouchController {
+
+    @Resource
+    private ClothingTaskService taskService;
+
+    @PutMapping("/approve")
+    @PreAuthorize("@ss.hasPermission('clothing:retouch:submit-review')")
+    public CommonResult<Boolean> approve(@Valid @RequestBody ClothingTaskApproveReqVO reqVO) {
+        taskService.approveTask(getLoginUserId(), ClothingTaskService.NODE_RETOUCH, reqVO);
+        return success(true);
+    }
+
+    @PutMapping("/reject")
+    @PreAuthorize("@ss.hasPermission('clothing:retouch:submit-review')")
+    public CommonResult<Boolean> reject(@Valid @RequestBody ClothingTaskApproveReqVO reqVO) {
+        taskService.rejectTask(getLoginUserId(), ClothingTaskService.NODE_RETOUCH, reqVO);
+        return success(true);
+    }
+
+}

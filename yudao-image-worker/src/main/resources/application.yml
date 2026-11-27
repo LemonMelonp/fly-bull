@@ -1,0 +1,57 @@
+spring:
+  main:
+    web-application-type: none
+    banner-mode: "off"
+worker:
+  image-concurrency: 10
+  video-concurrency: 3
+  connection-source: PLATFORM
+  enabled: true
+  # 测试模式允许访问同机回环或 RFC1918 局域网私网地址；正式部署必须使用 HTTPS。
+  platform-url: http://127.0.0.1:48080/admin-api/ai/image-worker/v1
+  id: worker-one
+  # 填写至少32字符的随机机器令牌，平台配置同一令牌的 SHA-256 摘要。
+  token: "2ce1c7b8d960fd6cbeba99e6fe6750fb5e2389a35feb3aa9d7476c2b0238da27"
+  # 保持现有 gemini-nano-banana-2.1 (Google 官方) 外网请求走 Clash 代理；国内第三方中转/RunningHub/豆包及内网原图下载保持直连。
+  # 不需要开启虚拟网卡模式。若端口不同，请改成实际 HTTP 代理端口。
+  proxy-url: "http://127.0.0.1:7897"
+  # 本地可信供应商域名白名单（连接源 v2 本地网络边界防护）。
+  trusted-provider-hosts:
+    - "generativelanguage.googleapis.com"
+    - "api.vectorengine.ai"
+    - "www.linkaihub.com"
+    - "linkaihub.com"
+    - "www.zchmy.top"
+    - "zchmy.top"
+    - "www.runninghub.ai"
+    - "runninghub.ai"
+    - "ark.cn-beijing.volces.com"
+  # 仅对上游不支持 HTTPS 的特定中转域名显式放行明文 HTTP（必须是 trusted-provider-hosts 子集）。
+  trusted-http-provider-hosts:
+    - "www.zchmy.top"
+    - "zchmy.top"
+  # 仅 Google 官方域名走 proxy-url 代理（与现有 gemini-nano-banana-2.1 连接方式完全一致）；其余国内渠道全部直连。
+  proxied-provider-hosts:
+    - "generativelanguage.googleapis.com"
+  poll-ms: 5000
+  report-attempts: 5
+  # 当前内网原图服务地址；若存储地址变化，需同步调整两处白名单。
+  input-hosts: ["192.168.22.105"]
+  private-input-hosts: ["192.168.22.105"]
+  # 仅用于本机或局域网 HTTP 联调，正式部署必须关闭并使用 HTTPS。
+  insecure-local-test: true
+  # 4K PNG（含透明通道）常见 20~50MB：与 aiec 一致按 64MB 放行，下载后统一缩放到 2048 长边再内联。
+  max-image-bytes: 67108864
+  max-video-bytes: 524288000
+  max-response-bytes: 67108864
+  # 参考图长边上限：超过则等比缩放并转 JPEG，避免 Base64 请求体过大导致超时或超限。
+  reference-image-max-edge: 2048
+  # 未超长边且不超过该体积的参考图保留原字节，避免无谓重编码。
+  reference-image-keep-original-bytes: 4194304
+  # Base64 内联后的请求体上限，与响应上限分开配置。
+  max-request-bytes: 67108864
+  # 单次模型调用超时；4K 且参考图达到 3 张时，每多一张再加 60 秒。
+  image-request-timeout-seconds: 600
+  # RunningHub 任务轮询间隔与超时（秒）。
+  running-hub-poll-interval-seconds: 5
+  running-hub-poll-timeout-seconds: 600
